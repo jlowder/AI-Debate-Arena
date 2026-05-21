@@ -47,8 +47,7 @@ def chat_with_llm(model_name, messages, temperature, api_token=None, base_url=No
     if response.usage:
         tokens_used = response.usage.total_tokens
 
-    content = response.choices[0].message.content if response.choices else "No response generated."
-    return content, tokens_used
+    return response.choices[0].message.content, tokens_used
 
 
 def proponent_node(state: DebateState):
