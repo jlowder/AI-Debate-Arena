@@ -1,6 +1,6 @@
 import time
 
-import ollama
+from openai import OpenAI
 import streamlit as st
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
@@ -8,18 +8,26 @@ from config_utils import load_config, save_config
 
 
 class DebateAgent:
-    def __init__(self, model_name, system_prompt, temperature=0.8, api_token=None):
+    def __init__(
+        self,
+        model_name,
+        system_prompt,
+        temperature=0.8,
+        api_token=None,
+        base_url="http://localhost:11434/v1",
+    ):
         self.model_name = model_name
         self.system_prompt = system_prompt
         self.temperature = temperature
         self.api_token = api_token
+        self.client = OpenAI(base_url=base_url, api_key=api_token or "ollama")
 
     def respond(self, input_text, history):
         """Generate a response based on the input and conversation history"""
-        # Prepare messages for Ollama call
+        # Prepare messages for API call
         messages = [{"role": "system", "content": self.system_prompt}]
 
-        # Convert history to Ollama format
+        # Convert history to API format
         for msg in history:
             if isinstance(msg, HumanMessage):
                 messages.append({"role": "user", "content": msg.content})
@@ -31,31 +39,19 @@ class DebateAgent:
         # Add current input
         messages.append({"role": "user", "content": input_text})
 
-        # Make direct call to Ollama to get token information
-        if self.api_token:
-            from ollama import Client
-
-            client = Client(headers={"Authorization": f"Bearer {self.api_token}"})
-            response = client.chat(
-                model=self.model_name,
-                messages=messages,
-                options={"temperature": self.temperature},
-            )
-        else:
-            response = ollama.chat(
-                model=self.model_name,
-                messages=messages,
-                options={"temperature": self.temperature},
-            )
+        # Make call to OpenAI-compatible API
+        response = self.client.chat.completions.create(
+            model=self.model_name,
+            messages=messages,
+            temperature=self.temperature,
+        )
 
         # Extract token usage if available
         tokens_used = 0
-        if "prompt_eval_count" in response and "eval_count" in response:
-            tokens_used = response["prompt_eval_count"] + response["eval_count"]
-        elif "eval_count" in response:
-            tokens_used = response["eval_count"]
+        if response.usage:
+            tokens_used = response.usage.total_tokens
 
-        return response["message"]["content"], tokens_used
+        return response.choices[0].message.content, tokens_used
 
 
 def should_continue_debate(judge_agent, conversation_history, max_rounds=3):
@@ -102,6 +98,7 @@ def run_debate(
     max_rounds=3,
     model_name="gemma4:e2b",
     api_token="",
+    base_url="http://localhost:11434/v1",
 ):
 
     # Create debate agents with different personas and temperatures
@@ -110,6 +107,7 @@ def run_debate(
         "You are an optimistic advocate. Support the topic with logic and enthusiasm. Be brief.",
         pro_temp,
         api_token=api_token,
+        base_url=base_url,
     )
 
     con_agent = DebateAgent(
@@ -117,6 +115,7 @@ def run_debate(
         "You are a skeptical critic. Find flaws in the opponent's logic and argue against the topic. Be brief.",
         con_temp,
         api_token=api_token,
+        base_url=base_url,
     )
 
     judge_agent = DebateAgent(
@@ -124,6 +123,7 @@ def run_debate(
         "You are a neutral judge who can make reasonable judgments on practical matters. You can make a judgment based on the arguments presented even if they aren't completely exhaustive.",
         judge_temp,
         api_token=api_token,
+        base_url=base_url,
     )
 
     final_judge_agent = DebateAgent(
@@ -131,6 +131,7 @@ def run_debate(
         "You are a neutral judge. Summarize the key points of both sides and declare a logical winner.",
         judge_temp,
         api_token=api_token,
+        base_url=base_url,
     )
 
     # Initialize conversation history
@@ -201,6 +202,7 @@ def run_debate_live(
     max_rounds=3,
     model_name="gemma4:e2b",
     api_token="",
+    base_url="http://localhost:11434/v1",
 ):
 
     # Create debate agents with different personas and temperatures
@@ -209,6 +211,7 @@ def run_debate_live(
         "You are an optimistic advocate. Support the topic with logic and enthusiasm. Be brief.",
         pro_temp,
         api_token=api_token,
+        base_url=base_url,
     )
 
     con_agent = DebateAgent(
@@ -216,6 +219,7 @@ def run_debate_live(
         "You are a skeptical critic. Find flaws in the opponent's logic and argue against the topic. Be brief.",
         con_temp,
         api_token=api_token,
+        base_url=base_url,
     )
 
     judge_agent = DebateAgent(
@@ -223,6 +227,7 @@ def run_debate_live(
         "You are a neutral judge who can make reasonable judgments on practical matters. You can make a judgment based on the arguments presented if enough information has been provided. When asked if the debate should continue, provide a brief explanation of your reasoning.",
         judge_temp,
         api_token=api_token,
+        base_url=base_url,
     )
 
     final_judge_agent = DebateAgent(
@@ -230,6 +235,7 @@ def run_debate_live(
         "You are a neutral judge. Summarize the key points of both sides and declare a logical winner.",
         judge_temp,
         api_token=api_token,
+        base_url=base_url,
     )
 
     # Create placeholder for live updates
@@ -364,7 +370,10 @@ def main():
     with st.sidebar:
         st.header("⚙️ Settings")
 
-        st.subheader("Ollama Configuration")
+        st.subheader("LLM Configuration")
+        base_url = st.text_input(
+            "Base URL", value=config.get("base_url", "http://localhost:11434/v1")
+        )
         model_name = st.text_input(
             "Model Name", value=config.get("model_name", "gemma4:e2b")
         )
@@ -397,7 +406,9 @@ def main():
     if st.button("🚀 Start Debate", type="primary"):
         if topic.strip():
             # Save config
-            save_config({"model_name": model_name, "api_token": api_token})
+            save_config(
+                {"model_name": model_name, "api_token": api_token, "base_url": base_url}
+            )
 
             if st.session_state.live_updates:
                 # Run debate with live updates
@@ -409,6 +420,7 @@ def main():
                     max_rounds=max_rounds,
                     model_name=model_name,
                     api_token=api_token,
+                    base_url=base_url,
                 )
             else:
                 with st.spinner("Debate in progress..."):
@@ -421,6 +433,7 @@ def main():
                             max_rounds=max_rounds,
                             model_name=model_name,
                             api_token=api_token,
+                            base_url=base_url,
                         )
                         st.session_state.debate_results = results
                     except Exception as e:

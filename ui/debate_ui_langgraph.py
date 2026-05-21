@@ -23,6 +23,7 @@ def run_debate_graph(
     max_rounds=3,
     model_name="gemma4:e2b",
     api_token="",
+    base_url="http://localhost:11434/v1",
     live=True,
 ):
     # Create placeholder for live updates
@@ -145,6 +146,7 @@ def run_debate_graph(
         "final_verdict": "",
         "model_name": model_name,
         "api_token": api_token,
+        "base_url": base_url,
     }
 
     # We use a stream to capture all intermediate states if we wanted to,
@@ -190,7 +192,10 @@ def main():
     with st.sidebar:
         st.header("⚙️ Settings")
 
-        st.subheader("Ollama Configuration")
+        st.subheader("LLM Configuration")
+        base_url = st.text_input(
+            "Base URL", value=config.get("base_url", "http://localhost:11434/v1")
+        )
         model_name = st.text_input(
             "Model Name", value=config.get("model_name", "gemma4:e2b")
         )
@@ -215,7 +220,9 @@ def main():
     if st.button("🚀 Start Debate", type="primary"):
         if topic.strip():
             # Save config
-            save_config({"model_name": model_name, "api_token": api_token})
+            save_config(
+                {"model_name": model_name, "api_token": api_token, "base_url": base_url}
+            )
 
             if st.session_state.live_updates:
                 run_debate_graph(
@@ -226,6 +233,7 @@ def main():
                     max_rounds,
                     model_name=model_name,
                     api_token=api_token,
+                    base_url=base_url,
                     live=True,
                 )
             else:
@@ -239,6 +247,7 @@ def main():
                             max_rounds,
                             model_name=model_name,
                             api_token=api_token,
+                            base_url=base_url,
                             live=False,
                         )
                     except Exception as e:
