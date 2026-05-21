@@ -1,19 +1,27 @@
-import ollama
+from openai import OpenAI
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
 
 class DebateAgent:
-    def __init__(self, model_name, system_prompt, temperature=0.8):
+    def __init__(
+        self,
+        model_name,
+        system_prompt,
+        temperature=0.8,
+        base_url="http://localhost:11434/v1",
+        api_token="ollama",
+    ):
         self.model_name = model_name
         self.system_prompt = system_prompt
         self.temperature = temperature
+        self.client = OpenAI(base_url=base_url, api_key=api_token or "ollama")
 
     def respond(self, input_text, history):
         """Generate a response based on the input and conversation history"""
-        # Prepare messages for Ollama call
+        # Prepare messages for API call
         messages = [{"role": "system", "content": self.system_prompt}]
 
-        # Convert history to Ollama format
+        # Convert history to API format
         for msg in history:
             if isinstance(msg, HumanMessage):
                 messages.append({"role": "user", "content": msg.content})
@@ -25,21 +33,19 @@ class DebateAgent:
         # Add current input
         messages.append({"role": "user", "content": input_text})
 
-        # Make direct call to Ollama to get token information
-        response = ollama.chat(
+        # Make call to OpenAI-compatible API
+        response = self.client.chat.completions.create(
             model=self.model_name,
             messages=messages,
-            options={"temperature": self.temperature},
+            temperature=self.temperature,
         )
 
         # Extract token usage if available
         tokens_used = 0
-        if "prompt_eval_count" in response and "eval_count" in response:
-            tokens_used = response["prompt_eval_count"] + response["eval_count"]
-        elif "eval_count" in response:
-            tokens_used = response["eval_count"]
+        if response.usage:
+            tokens_used = response.usage.total_tokens
 
-        return response["message"]["content"], tokens_used
+        return response.choices[0].message.content, tokens_used
 
 
 def should_continue_debate(judge_agent, conversation_history, max_rounds=10):
@@ -81,32 +87,47 @@ def should_continue_debate(judge_agent, conversation_history, max_rounds=10):
         return True  # Continue the debate
 
 
-def run_debate(topic, pro_temp=0.8, con_temp=0.8, judge_temp=0.5, max_rounds=10):
-    model_name = "gemma4:e2b"
-
+def run_debate(
+    topic,
+    pro_temp=0.8,
+    con_temp=0.8,
+    judge_temp=0.5,
+    max_rounds=10,
+    model_name="gemma4:e2b",
+    base_url="http://localhost:11434/v1",
+    api_token="ollama",
+):
     # Create debate agents with different personas and temperatures
     pro_agent = DebateAgent(
         model_name,
         "You are an optimistic advocate. Support the topic with logic and enthusiasm. Be brief.",
         pro_temp,
+        base_url=base_url,
+        api_token=api_token,
     )
 
     con_agent = DebateAgent(
         model_name,
         "You are a skeptical critic. Find flaws in the opponent's logic and argue against the topic. Be brief.",
         con_temp,
+        base_url=base_url,
+        api_token=api_token,
     )
 
     judge_agent = DebateAgent(
         model_name,
         "You are a decisive judge who can make reasonable judgments on practical matters. You don't need perfect information to make a call - you can make a judgment based on the arguments presented even if they aren't exhaustive. When asked if the debate should continue, provide a brief explanation of your reasoning.",
         judge_temp,
+        base_url=base_url,
+        api_token=api_token,
     )
 
     final_judge_agent = DebateAgent(
         model_name,
         "You are a neutral judge. Summarize the key points of both sides and declare a logical winner.",
         judge_temp,
+        base_url=base_url,
+        api_token=api_token,
     )
 
     print(f"\n--- DEBATE TOPIC: {topic} ---\n")

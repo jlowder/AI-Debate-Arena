@@ -23,13 +23,14 @@ def run_debate_graph(
     max_rounds=3,
     model_name="gemma4:e2b",
     api_token="",
+    base_url="http://localhost:11434/v1",
     live=True,
 ):
     # Create placeholder for live updates
     debate_placeholder = st.empty() if live else None
 
     # Initialize conversation history for display
-    current_content = f"<div style='background-color: #f0f0f0; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Moderator:</strong><br>The topic is: <strong>{topic}</strong> Start the debate.</div>\n\n"
+    current_content = f"<div style='background-color: #f0f0f0; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Moderator:</strong><br>The topic is: <strong>{topic}</strong> Start the debate.</div>\n\n"
     if live:
         debate_placeholder.markdown(current_content, unsafe_allow_html=True)
         time.sleep(1)
@@ -44,7 +45,7 @@ def run_debate_graph(
             display_msg = new_msg.replace("Proponent: ", "")
 
             current_content += f"<h3>Round {res['round_count']}</h3>\n"
-            current_content += f"<div style='background-color: #e8f5e8; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Proponent:</strong><br>{display_msg}</div>\n\n"
+            current_content += f"<div style='background-color: #e8f5e8; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Proponent:</strong><br>{display_msg}</div>\n\n"
             debate_placeholder.markdown(current_content, unsafe_allow_html=True)
             time.sleep(1)
         return res
@@ -56,7 +57,7 @@ def run_debate_graph(
             new_msg = res["messages"][-1].content
             display_msg = new_msg.replace("Opponent: ", "")
 
-            current_content += f"<div style='background-color: #fce8e8; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Opponent:</strong><br>{display_msg}</div>\n\n"
+            current_content += f"<div style='background-color: #fce8e8; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Opponent:</strong><br>{display_msg}</div>\n\n"
             debate_placeholder.markdown(current_content, unsafe_allow_html=True)
             time.sleep(1)
         return res
@@ -68,7 +69,7 @@ def run_debate_graph(
             if state["round_count"] < state["max_rounds"]:
                 check_content = (
                     current_content
-                    + f"<div style='background-color: #e3f2fd; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge (Interim Decision):</strong><br>Checking if debate should continue...</div>\n\n"
+                    + f"<div style='background-color: #e3f2fd; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge (Interim Decision):</strong><br>Checking if debate should continue...</div>\n\n"
                 )
                 debate_placeholder.markdown(check_content, unsafe_allow_html=True)
                 time.sleep(1)
@@ -79,9 +80,9 @@ def run_debate_graph(
             if state["round_count"] < state["max_rounds"]:
                 judge_reason = res.get("judge_reason", "")
                 if not res["should_continue"]:
-                    current_content += f"<div style='background-color: #e3f2fd; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge (Interim Decision):</strong><br>🛑 {judge_reason}<br><em>Proceeding to final judgment early.</em></div>\n\n"
+                    current_content += f"<div style='background-color: #e3f2fd; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge (Interim Decision):</strong><br>🛑 {judge_reason}<br><em>Proceeding to final judgment early.</em></div>\n\n"
                 else:
-                    current_content += f"<div style='background-color: #e3f2fd; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge (Interim Decision):</strong><br>🔄 {judge_reason}</div>\n\n"
+                    current_content += f"<div style='background-color: #e3f2fd; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge (Interim Decision):</strong><br>🔄 {judge_reason}</div>\n\n"
 
                 current_content += "<hr style='margin: 20px 0;'>\n\n"
                 debate_placeholder.markdown(current_content, unsafe_allow_html=True)
@@ -93,7 +94,7 @@ def run_debate_graph(
         if live:
             nonlocal current_content
             current_content += f"<h3>⚖️ Final Judgment</h3>\n"
-            current_content += f"<div style='background-color: #e3f2fd; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge:</strong><br>Generating final judgment...</div>\n\n"
+            current_content += f"<div style='background-color: #e3f2fd; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge:</strong><br>Generating final judgment...</div>\n\n"
             debate_placeholder.markdown(current_content, unsafe_allow_html=True)
             time.sleep(1)
 
@@ -102,10 +103,10 @@ def run_debate_graph(
         if live:
             # Remove "Generating..."
             current_content = current_content.replace(
-                f"<div style='background-color: #e3f2fd; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge:</strong><br>Generating final judgment...</div>\n\n",
+                f"<div style='background-color: #e3f2fd; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge:</strong><br>Generating final judgment...</div>\n\n",
                 "",
             )
-            current_content += f"<div style='background-color: #e3f2fd; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge:</strong><br>{res['final_verdict']}</div>\n\n"
+            current_content += f"<div style='background-color: #e3f2fd; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge:</strong><br>{res['final_verdict']}</div>\n\n"
             debate_placeholder.markdown(current_content, unsafe_allow_html=True)
         return res
 
@@ -145,6 +146,7 @@ def run_debate_graph(
         "final_verdict": "",
         "model_name": model_name,
         "api_token": api_token,
+        "base_url": base_url,
     }
 
     # We use a stream to capture all intermediate states if we wanted to,
@@ -190,7 +192,10 @@ def main():
     with st.sidebar:
         st.header("⚙️ Settings")
 
-        st.subheader("Ollama Configuration")
+        st.subheader("LLM Configuration")
+        base_url = st.text_input(
+            "Base URL", value=config.get("base_url", "http://localhost:11434/v1")
+        )
         model_name = st.text_input(
             "Model Name", value=config.get("model_name", "gemma4:e2b")
         )
@@ -215,7 +220,9 @@ def main():
     if st.button("🚀 Start Debate", type="primary"):
         if topic.strip():
             # Save config
-            save_config({"model_name": model_name, "api_token": api_token})
+            save_config(
+                {"model_name": model_name, "api_token": api_token, "base_url": base_url}
+            )
 
             if st.session_state.live_updates:
                 run_debate_graph(
@@ -226,6 +233,7 @@ def main():
                     max_rounds,
                     model_name=model_name,
                     api_token=api_token,
+                    base_url=base_url,
                     live=True,
                 )
             else:
@@ -239,6 +247,7 @@ def main():
                             max_rounds,
                             model_name=model_name,
                             api_token=api_token,
+                            base_url=base_url,
                             live=False,
                         )
                     except Exception as e:
@@ -254,7 +263,7 @@ def main():
 
         st.subheader("💬 Conversation")
         st.markdown(
-            f"<div style='background-color: #f0f0f0; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Moderator:</strong><br>The topic is: <strong>{results['topic']}</strong> Start the debate.</div>",
+            f"<div style='background-color: #f0f0f0; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Moderator:</strong><br>The topic is: <strong>{results['topic']}</strong> Start the debate.</div>",
             unsafe_allow_html=True,
         )
 
@@ -266,18 +275,18 @@ def main():
                 content = msg.content
                 if content.startswith("Proponent:"):
                     st.markdown(
-                        f"<div style='background-color: #e8f5e8; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Proponent:</strong><br>{content.replace('Proponent: ', '')}</div>",
+                        f"<div style='background-color: #e8f5e8; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Proponent:</strong><br>{content.replace('Proponent: ', '')}</div>",
                         unsafe_allow_html=True,
                     )
                 elif content.startswith("Opponent:"):
                     st.markdown(
-                        f"<div style='background-color: #fce8e8; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Opponent:</strong><br>{content.replace('Opponent: ', '')}</div>",
+                        f"<div style='background-color: #fce8e8; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Opponent:</strong><br>{content.replace('Opponent: ', '')}</div>",
                         unsafe_allow_html=True,
                     )
 
         st.subheader("⚖️ Final Judgment")
         st.markdown(
-            f"<div style='background-color: #e3f2fd; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge:</strong><br>{results['final_judgment']}</div>",
+            f"<div style='background-color: #e3f2fd; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge:</strong><br>{results['final_judgment']}</div>",
             unsafe_allow_html=True,
         )
 

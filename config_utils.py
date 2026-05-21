@@ -4,7 +4,11 @@ import os
 CONFIG_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_FILE = os.path.join(CONFIG_DIR, "config.json")
 
-DEFAULT_CONFIG = {"model_name": "gemma4:e2b", "api_token": ""}
+DEFAULT_CONFIG = {
+    "model_name": "gemma4:e2b",
+    "api_token": "",
+    "base_url": "http://localhost:11434/v1",
+}
 
 
 def load_config():
