@@ -8,6 +8,8 @@
 
 A system for running automated debates between AI agents with a judge to evaluate the arguments. This project features two implementations: one using standard LangChain and another using LangGraph for workflow orchestration.
 
+![AI Debate Arena Screenshot](docs/screenshot.png)
+
 ## Features
 
 - Two AI agents (Proponent and Opponent) debate any given topic.
