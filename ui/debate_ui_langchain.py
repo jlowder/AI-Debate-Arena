@@ -251,7 +251,7 @@ def run_debate_live(
     rounds_run = 0
 
     # Display initial prompt with chat styling
-    current_content = f"<div style='background-color: #f0f0f0; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Moderator:</strong><br>The topic is: <strong>{topic}</strong> Start the debate.</div>\n\n"
+    current_content = f"<div style='background-color: #f0f0f0; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Moderator:</strong><br>The topic is: <strong>{topic}</strong> Start the debate.</div>\n\n"
     debate_placeholder.markdown(current_content, unsafe_allow_html=True)
     time.sleep(1)
 
@@ -273,7 +273,7 @@ def run_debate_live(
         conversation_history.append(AIMessage(content=f"Proponent: {pro_response}"))
 
         # Display proponent response with green background
-        current_content += f"<div style='background-color: #e8f5e8; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Proponent:</strong><br>{pro_response}</div>\n\n"
+        current_content += f"<div style='background-color: #e8f5e8; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Proponent:</strong><br>{pro_response}</div>\n\n"
         debate_placeholder.markdown(current_content, unsafe_allow_html=True)
         time.sleep(1)
 
@@ -284,14 +284,14 @@ def run_debate_live(
         conversation_history.append(AIMessage(content=f"Opponent: {con_response}"))
 
         # Display opponent response with red background
-        current_content += f"<div style='background-color: #fce8e8; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Opponent:</strong><br>{con_response}</div>\n\n"
+        current_content += f"<div style='background-color: #fce8e8; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Opponent:</strong><br>{con_response}</div>\n\n"
         debate_placeholder.markdown(current_content, unsafe_allow_html=True)
         time.sleep(1)
 
         # Ask the judge if we should continue (except on last round)
         if round_count < max_rounds:
             # Display judge checking message with blue background
-            current_content += f"<div style='background-color: #e3f2fd; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge (Interim Decision):</strong><br>Checking if debate should continue...</div>\n\n"
+            current_content += f"<div style='background-color: #e3f2fd; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge (Interim Decision):</strong><br>Checking if debate should continue...</div>\n\n"
             debate_placeholder.markdown(current_content, unsafe_allow_html=True)
             time.sleep(1)
 
@@ -301,12 +301,12 @@ def run_debate_live(
 
             # Display judge's interim decision with blue background
             if not judge_continue:
-                current_content += f"<div style='background-color: #e3f2fd; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge (Interim Decision):</strong><br>🛑 {judge_reason}<br><em>Proceeding to final judgment early.</em></div>\n\n"
+                current_content += f"<div style='background-color: #e3f2fd; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge (Interim Decision):</strong><br>🛑 {judge_reason}<br><em>Proceeding to final judgment early.</em></div>\n\n"
                 debate_placeholder.markdown(current_content, unsafe_allow_html=True)
                 time.sleep(1)
                 break
             else:
-                current_content += f"<div style='background-color: #e3f2fd; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge (Interim Decision):</strong><br>🔄 {judge_reason}</div>\n\n"
+                current_content += f"<div style='background-color: #e3f2fd; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge (Interim Decision):</strong><br>🔄 {judge_reason}</div>\n\n"
                 debate_placeholder.markdown(current_content, unsafe_allow_html=True)
                 time.sleep(1)
 
@@ -316,7 +316,7 @@ def run_debate_live(
 
     # Judge's final verdict
     current_content += f"<h3>⚖️ Final Judgment</h3>\n"
-    current_content += f"<div style='background-color: #e3f2fd; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge:</strong><br>Generating final judgment...</div>\n\n"
+    current_content += f"<div style='background-color: #e3f2fd; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge:</strong><br>Generating final judgment...</div>\n\n"
     debate_placeholder.markdown(current_content, unsafe_allow_html=True)
     time.sleep(1)
 
@@ -327,7 +327,7 @@ def run_debate_live(
     total_tokens += judge_tokens
 
     # Display final judgment with blue background
-    current_content += f"<div style='background-color: #e3f2fd; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge:</strong><br>{judge_response}</div>\n\n"
+    current_content += f"<div style='background-color: #e3f2fd; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge:</strong><br>{judge_response}</div>\n\n"
     debate_placeholder.markdown(current_content, unsafe_allow_html=True)
 
     # Store results for later display
@@ -453,7 +453,7 @@ def main():
 
             # Show initial prompt with chat styling
             st.markdown(
-                f"<div style='background-color: #f0f0f0; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Moderator:</strong><br>The topic is: <strong>{topic}</strong> Start the debate.</div>",
+                f"<div style='background-color: #f0f0f0; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Moderator:</strong><br>The topic is: <strong>{topic}</strong> Start the debate.</div>",
                 unsafe_allow_html=True,
             )
 
@@ -466,12 +466,12 @@ def main():
                     content = msg.content
                     if content.startswith("Proponent:"):
                         st.markdown(
-                            f"<div style='background-color: #e8f5e8; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Proponent:</strong><br>{content.replace('Proponent: ', '')}</div>",
+                            f"<div style='background-color: #e8f5e8; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Proponent:</strong><br>{content.replace('Proponent: ', '')}</div>",
                             unsafe_allow_html=True,
                         )
                     elif content.startswith("Opponent:"):
                         st.markdown(
-                            f"<div style='background-color: #fce8e8; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Opponent:</strong><br>{content.replace('Opponent: ', '')}</div>",
+                            f"<div style='background-color: #fce8e8; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Opponent:</strong><br>{content.replace('Opponent: ', '')}</div>",
                             unsafe_allow_html=True,
                         )
 
@@ -483,7 +483,7 @@ def main():
             if results.get("judge_interim_decisions"):
                 st.subheader("👨‍⚖️ Judge Interim Decisions")
                 for decision in results["judge_interim_decisions"]:
-                    decision_text = f"<div style='background-color: #e3f2fd; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Round {decision['round']}:</strong><br>"
+                    decision_text = f"<div style='background-color: #e3f2fd; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Round {decision['round']}:</strong><br>"
                     if decision["decision"] == "JUDGMENT READY":
                         decision_text += f"🛑 {decision['reason']}"
                     else:
@@ -494,7 +494,7 @@ def main():
             # Show final judgment
             st.subheader("⚖️ Final Judgment")
             st.markdown(
-                f"<div style='background-color: #e3f2fd; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge:</strong><br>{results['final_judgment']}</div>",
+                f"<div style='background-color: #e3f2fd; color: black; padding: 10px; border-radius: 10px; margin-bottom: 10px;'><strong>Judge:</strong><br>{results['final_judgment']}</div>",
                 unsafe_allow_html=True,
             )
 
