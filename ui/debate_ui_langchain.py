@@ -51,7 +51,8 @@ class DebateAgent:
         if response.usage:
             tokens_used = response.usage.total_tokens
 
-        return response.choices[0].message.content, tokens_used
+        content = response.choices[0].message.content if response.choices else "No response generated."
+        return content, tokens_used
 
 
 def should_continue_debate(judge_agent, conversation_history, max_rounds=3):
